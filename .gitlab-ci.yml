@@ -22,7 +22,7 @@ php-baseline:
 
 php-current:
   extends: .php-tests
-  image: php:8.5.10-cli-bookworm@sha256:97c41462ce985a92b3fcb29dc02d5da568c7865ccb9fb9b0f712e192ad09e1bf
+  image: php:8.6.0-cli-bookworm@sha256:2f60422782f43c2c09507de56c8e9085aebcde8c8316b32332520383802115c4
 
 browser:
   stage: test

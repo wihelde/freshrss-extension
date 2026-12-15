@@ -34,17 +34,19 @@ try {
 
 	foreach ([
 		'http-error' => [RuntimeException::class, 'LibreTranslate returned HTTP 503'],
-		'invalid-json' => [JsonException::class, 'Syntax error'],
+		'invalid-json' => [JsonException::class, JSON_ERROR_SYNTAX],
 		'missing-text' => [RuntimeException::class, 'LibreTranslate returned an invalid response'],
 		'invalid-text' => [RuntimeException::class, 'LibreTranslate returned an invalid response'],
-	] as $path => [$type, $message]) {
+	] as $path => [$type, $expected]) {
 		$client = new LibreTranslate($baseUrl . '/' . $path);
 		try {
 			$client->translate('Hello ü & <world>');
 			throw new LogicException("Invalid response was accepted: {$path}");
 		} catch (RuntimeException | JsonException $error) {
 			assert($error instanceof $type, "Wrong error type for {$path}");
-			assert($error->getMessage() === $message);
+			// PHP can change the JSON error wording between versions.
+			$actual = $error instanceof JsonException ? $error->getCode() : $error->getMessage();
+			assert($actual === $expected, "Wrong error details for {$path}");
 		}
 	}
 } finally {
